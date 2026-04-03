@@ -87,8 +87,6 @@ const totalViews = edges.reduce((total: number, item : { node: { media: { play_c
   return total + (item.node?.media?.play_count || 0);
 }, 0);
 
-console.log(edges);
-console.log(edges.length)
 
 
 const avgViews = totalViews / edges.length;

@@ -80,7 +80,6 @@ export default function Home() {
       } else {
         setIgData(data);
       }
-      console.log("Data Instagram:", data);
     } catch (err) {
       setIgError("Terjadi kesalahan jaringan.");
     } finally {
