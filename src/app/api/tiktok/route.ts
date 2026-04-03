@@ -34,7 +34,7 @@ async function getTiktokProfile(username: string){
 }
 
 async function getTiktokVideos(secUid: string) {
-    const url = `https://tiktok-scraper2.p.rapidapi.com/user/posts?secUid=${secUid}&count=10`;
+    const url = `https://tiktok-api23.p.rapidapi.com/api/user/posts?secUid=${secUid}&count=10&cursor=0`;
 
     const apiKey = process.env.RAPIDAPI_KEY;
 
@@ -44,7 +44,7 @@ async function getTiktokVideos(secUid: string) {
         method: "GET",
         headers: {
             "x-rapidapi-key": apiKey,
-            "x-rapidapi-host": "tiktok-scraper2.p.rapidapi.com",
+            "x-rapidapi-host": "tiktok-api23.p.rapidapi.com",
             "Content-Type": "application/json",
         }
     }
