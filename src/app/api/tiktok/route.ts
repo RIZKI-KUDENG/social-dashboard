@@ -39,7 +39,7 @@ async function getTiktokProfile(username: string) {
     };
   } catch (error: string | any) {
     console.error(error);
-    if (error.message === "LIMIT HABIS") throw error; // <--- Tambahkan baris ini
+    if (error.message === "LIMIT HABIS") throw error; 
     throw new Error("Failed to fetch TikTok profile data");
   }
 }

@@ -1,40 +1,70 @@
 import { NextResponse } from "next/server";
-import he from "he";
+
 
 export const runtime = "nodejs";
 
 async function getInstagramProfileOG(username: string) {
-  const res = await fetch(`https://www.instagram.com/${username}/`, {
+  const url = 'https://instagram120.p.rapidapi.com/api/instagram/userInfo';
+  const apiKey = process.env.RAPIDAPI_KEY;
+
+  if (!apiKey) throw new Error("API key not configured");
+  const options = {
+    method: 'POST',
     headers: {
-      "User-Agent":
-      "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36",
-    "Accept":
-      "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
-    "Connection": "keep-alive",
+      'x-rapidapi-key': apiKey,
+      'x-rapidapi-host': 'instagram120.p.rapidapi.com',
+      'Content-Type': 'application/json'
     },
+    body: JSON.stringify({ username }),
     next: { revalidate: 3600 },
-  });
-
-  const html = await res.text();
-
-  const fullNameRaw =
-    html.match(/property="og:title" content="([^"]+)"/)?.[1] || null;
-
-  const profilePicRaw =
-    html.match(/property="og:image" content="([^"]+)"/)?.[1] || null;
-
-  const fullName = fullNameRaw ? he.decode(fullNameRaw).split("(@")[0] : null;
-
-  const profilePic = profilePicRaw  && !profilePicRaw.includes("instagram")
-    ? he.decode(profilePicRaw)
-    : `https://ui-avatars.com/api/?name=${username}`;
-
-  return {
-    fullName,
-    profilePic,
   };
+
+  try {
+    const res = await fetch(url, options);
+    
+    if (!res.ok) {
+      if (res.status === 429) throw new Error("LIMIT HABIS"); 
+      const text = await res.text();
+      throw new Error(text);
+    }
+    const data = await res.text();
+    const json = JSON.parse(data);
+    
+    const user = json.result[0].user;
+    
+
+    const picUrl = user.hd_profile_pic_versions && user.hd_profile_pic_versions.length > 0 
+      ? user.hd_profile_pic_versions[0].url 
+      : user.profile_pic_url;
+
+    let finalProfilePic = picUrl;
+    try {
+      const imgRes = await fetch(picUrl);
+      if (imgRes.ok) {
+        const arrayBuffer = await imgRes.arrayBuffer();
+        const buffer = Buffer.from(arrayBuffer);
+        const base64 = buffer.toString('base64');
+        const mimeType = imgRes.headers.get('content-type') || 'image/jpeg';
+        
+        finalProfilePic = `data:${mimeType};base64,${base64}`;
+      }
+    } catch (imgError) {
+      console.error("Gagal mendownload gambar untuk base64:", imgError);
+    }
+
+    return {
+      fullName: user.full_name,
+      profilePic: finalProfilePic,
+    }
+
+  } catch(error: any) {
+    console.error(error);
+    if (error.message === "LIMIT HABIS") throw error; 
+    throw new Error("Failed to fetch Instagram profile data");
+  }
 }
+
+
 
 async function getInstagramReels(username: string) {
   const apiKey = process.env.RAPIDAPI_KEY;
