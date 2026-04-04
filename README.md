@@ -3,7 +3,7 @@
 Sesuai dengan kriteria evaluasi, berikut adalah dokumentasi arsitektur dan cara mengatasi berbagai keterbatasan teknis dari masing-masing API platform:
 
 ---
-
+![Hasil](public/example.png)
 ### 1. Pendekatan Arsitektur (Kualitas Kode)
 
 - **Separation of Concerns (SoC)**  
