@@ -90,9 +90,10 @@ const totalViews = edges.reduce((total: number, item : { node: { media: { play_c
 
 
 const avgViews = totalViews / edges.length;
-
-console.log("Total Views:", totalViews);
-console.log("Avg Views:", avgViews);
+const lastestReel = edges.slice(0, 5).map((item: any) => ({
+    id: item.node?.id || Math.random().toString(),
+    views: item.node?.media?.play_count || 0
+}));
 
     return NextResponse.json({
       platform: "Instagram",
@@ -101,6 +102,7 @@ console.log("Avg Views:", avgViews);
       profilePic: profile.profilePic,
       totalViews,
       avgViews,
+      recentVideos: lastestReel,
     });
   } catch (error: any) {
     console.error(error);

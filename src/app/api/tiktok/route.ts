@@ -36,6 +36,7 @@ async function getTiktokProfile(username: string) {
       secUid: user.secUid,
     };
   } catch (error) {
+    console.error(error)
     throw new Error("Failed to fetch TikTok profile data");
   }
 }
@@ -93,6 +94,10 @@ export async function GET(request: Request) {
   },
   0 
 );
+const latestVideos = videos.data.itemList.slice(0, 5).map((item: any) => ({
+    id: item.id,
+    views: item.stats?.playCount || 0
+}));
 
 const avgViews = videos.data.itemList.length
   ? totalViews / videos.data.itemList.length
@@ -106,6 +111,7 @@ const fullname = videos.data.itemList[0]?.author?.nickname || username;
       avgViews,
       username,
       fullname,
+        recentVideos: latestVideos,
     });
   } catch (error: string | any) {
     return NextResponse.json({ error: error.message }, { status: 500 });
