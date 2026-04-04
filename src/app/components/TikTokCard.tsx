@@ -12,7 +12,6 @@ export default function TikTokCard() {
 
   const fetchTikTokData = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!usernameInput.trim()) return;
 
     fetchData(usernameInput);
   };

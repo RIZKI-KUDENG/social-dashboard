@@ -4,14 +4,13 @@ import { YouTubeData } from "../types/social";
 import RecentVideoList from "./RecentVideoList";
 import { useSocialFetch } from "../hooks/useSocialHook";
 
-
 export default function YouTubeCard() {
   const [usernameInput, setUsernameInput] = useState("");
-  const { data, loading, error, fetchData } = useSocialFetch<YouTubeData>("youtube");
+  const { data, loading, error, fetchData } =
+    useSocialFetch<YouTubeData>("youtube");
 
- const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!usernameInput.trim()) return;
     fetchData(usernameInput);
   };
 
@@ -38,7 +37,9 @@ export default function YouTubeCard() {
         </button>
       </form>
 
-      {error && <p className="text-red-500 text-sm text-center mb-4">{error}</p>}
+      {error && (
+        <p className="text-red-500 text-sm text-center mb-4">{error}</p>
+      )}
 
       {data && (
         <div className="border-t border-gray-200 pt-6 mt-2">
@@ -59,7 +60,7 @@ export default function YouTubeCard() {
                 Total Views
               </p>
               <p className="text-lg font-bold text-gray-800">
-                {(data.totalViews).toLocaleString("id-ID")}
+                {data.totalViews.toLocaleString("id-ID")}
               </p>
             </div>
             <div className="bg-gray-50 p-4 rounded-xl text-center border border-gray-100">
